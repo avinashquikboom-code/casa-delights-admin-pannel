@@ -18,6 +18,8 @@ import { useAdminAuth } from '@/components/AdminProviders';
 import DataTable from '@/components/DataTable';
 import Drawer from '@/components/Drawer';
 import AdminLoginScreen from '@/components/AdminLoginScreen';
+import AdminSidebar from '@/components/AdminSidebar';
+import DashboardOverview from '@/components/DashboardOverview';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Analytics', icon: 'fa-chart-line' },
@@ -56,11 +58,7 @@ export default function AdminDashboardPage() {
   const qc = useQueryClient();
   const [section, setSection] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Login state
-  const [loginEmail, setLoginEmail] = useState('admin@casadelights.in');
-  const [loginPass, setLoginPass] = useState('CasaAdmin@2026');
-  const [loginErr, setLoginErr] = useState('');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Drawers
   const [productDrawer, setProductDrawer] = useState(false);
@@ -315,45 +313,21 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen flex bg-[#f6efe6]">
-      {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-chocolate-deep text-cream flex flex-col transition-transform lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex items-center gap-3 border-b border-gold/20 px-5 py-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold bg-coffee text-gold">
-            <i className="fa-solid fa-cookie-bite" />
-          </div>
-          <div>
-            <div className="font-display text-sm font-bold tracking-[0.14em] text-cream">CASA DELIGHTS</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-gold">Admin Console</div>
-          </div>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => { setSection(item.id); setSidebarOpen(false); }}
-              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                section === item.id
-                  ? 'bg-gold text-chocolate-deep font-semibold shadow'
-                  : 'text-cream/80 hover:bg-coffee/60 hover:text-cream'
-              }`}
-            >
-              <i className={`fa-solid ${item.icon} w-4 text-center`} />
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="border-t border-gold/20 p-4 flex items-center justify-between text-xs">
-          <div className="truncate">
-            <div className="font-semibold text-cream truncate">{user.name}</div>
-            <div className="text-gold/80">{user.role}</div>
-          </div>
-          <button onClick={logout} title="Logout" className="text-cream/60 hover:text-gold">
-            <i className="fa-solid fa-right-from-bracket" />
-          </button>
-        </div>
-      </aside>
+      {/* Redesigned Luxury Sidebar */}
+      <AdminSidebar
+        section={section}
+        setSection={setSection}
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
+        user={user}
+        logout={logout}
+        badges={{
+          pendingOrders: kpis.pendingOrders ?? 0,
+          lowStockCount: kpis.lowStockCount ?? 0,
+        }}
+      />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -377,57 +351,26 @@ export default function AdminDashboardPage() {
         <main className="flex-1 p-5 sm:p-7 space-y-6">
           {/* OVERVIEW */}
           {section === 'overview' && (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[
-                  ['Total Revenue', formatINR(kpis.totalRevenue), 'fa-indian-rupee-sign', 'text-gold-dark'],
-                  ['Total Orders', kpis.totalOrders ?? 0, 'fa-bag-shopping', 'text-coffee'],
-                  ['Customers', kpis.totalCustomers ?? 0, 'fa-users', 'text-emerald-800'],
-                  ['Low Stock Alerts', kpis.lowStockCount ?? 0, 'fa-triangle-exclamation', 'text-red-700'],
-                ].map(([label, val, icon, color]) => (
-                  <div key={label} className="admin-card p-5 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-chocolate/55">{label}</p>
-                      <p className="mt-1 font-display text-2xl font-bold text-chocolate">{val}</p>
-                    </div>
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-cream ${color}`}>
-                      <i className={`fa-solid ${icon} text-lg`} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid gap-6 lg:grid-cols-3">
-                <div className="admin-card p-6 lg:col-span-2">
-                  <h3 className="font-display text-lg font-bold text-chocolate mb-4">Revenue Trend (Last 30 Days)</h3>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={analytics?.salesSeries || []}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#ead6c1" />
-                        <XAxis dataKey="date" stroke="#5a2a0a" fontSize={12} />
-                        <YAxis stroke="#5a2a0a" fontSize={12} />
-                        <Tooltip />
-                        <Area type="monotone" dataKey="revenue" stroke="#321708" strokeWidth={2.5} fill="#D9A441" fillOpacity={0.35} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                <div className="admin-card p-6">
-                  <h3 className="font-display text-lg font-bold text-chocolate mb-4">Top Bestsellers</h3>
-                  <div className="h-72">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={(analytics?.topProducts || []).slice(0, 5)} layout="vertical">
-                        <XAxis type="number" fontSize={11} />
-                        <YAxis type="category" dataKey="name" width={110} fontSize={10} />
-                        <Tooltip />
-                        <Bar dataKey="revenue" fill="#5A2A0A" radius={[0, 8, 8, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-              </div>
-            </>
+            <DashboardOverview
+              user={user}
+              analytics={analytics}
+              orders={ordersQ.data?.data?.items || []}
+              onNavigate={setSection}
+              onNewProduct={() => setProductDrawer(true)}
+              onSelectOrder={setSelectedOrder}
+              onExportOrders={() =>
+                exportToCsv(
+                  'casa-orders.csv',
+                  (ordersQ.data?.data?.items || []).map((o) => ({
+                    orderNumber: o.orderNumber,
+                    customer: o.customer?.user?.name,
+                    totalAmount: o.totalAmount,
+                    paymentStatus: o.paymentStatus,
+                    status: o.status,
+                  }))
+                )
+              }
+            />
           )}
 
           {/* ORDERS */}
