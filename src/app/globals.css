@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: #f6efe6;
+  color: #321708;
+}
+
+@layer components {
+  .admin-card {
+    @apply rounded-2xl border border-chocolate/10 bg-white shadow-luxury;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-chocolate-deep transition hover:bg-gold-light disabled:opacity-50;
+  }
+  .btn-chocolate {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-chocolate px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-coffee disabled:opacity-50;
+  }
+}
