@@ -17,6 +17,7 @@ import { adminApi, formatINR, exportToCsv } from '@/lib/api';
 import { useAdminAuth } from '@/components/AdminProviders';
 import DataTable from '@/components/DataTable';
 import Drawer from '@/components/Drawer';
+import AdminLoginScreen from '@/components/AdminLoginScreen';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Analytics', icon: 'fa-chart-line' },
@@ -306,42 +307,7 @@ export default function AdminDashboardPage() {
   if (!ready) return <div className="min-h-screen flex items-center justify-center text-chocolate">Loading Command Center...</div>;
 
   if (!user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-chocolate-deep p-4">
-        <div className="w-full max-w-md rounded-3xl border border-gold/40 bg-cream-soft p-8 shadow-2xl">
-          <div className="text-center mb-6">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-chocolate text-gold shadow-lg">
-              <i className="fa-solid fa-cookie-bite text-2xl" />
-            </div>
-            <h1 className="font-display text-2xl font-bold text-chocolate">CASA DELIGHTS</h1>
-            <p className="text-xs uppercase tracking-[0.2em] text-coffee mt-1">Admin Command Center</p>
-          </div>
-          {loginErr && <div className="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800">{loginErr}</div>}
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setLoginErr('');
-              try {
-                await login(loginEmail, loginPass);
-              } catch (err) {
-                setLoginErr(err.message);
-              }
-            }}
-            className="space-y-4"
-          >
-            <div>
-              <label className="text-xs font-bold text-coffee">Admin Email</label>
-              <input value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} type="email" required className="mt-1 w-full rounded-xl border border-chocolate/20 bg-white px-4 py-3 text-sm" />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-coffee">Password</label>
-              <input value={loginPass} onChange={(e) => setLoginPass(e.target.value)} type="password" required className="mt-1 w-full rounded-xl border border-chocolate/20 bg-white px-4 py-3 text-sm" />
-            </div>
-            <button type="submit" className="btn-gold w-full py-3.5">Sign In to Console</button>
-          </form>
-        </div>
-      </div>
-    );
+    return <AdminLoginScreen onLogin={login} />;
   }
 
   const analytics = analyticsQ.data?.data;
